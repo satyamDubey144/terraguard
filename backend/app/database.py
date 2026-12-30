@@ -16,8 +16,13 @@ def _resolve_db_path() -> Path:
         raw = url.replace("sqlite:///", "", 1)
         p = Path(raw)
         if not p.is_absolute():
+            # Serverless environments (e.g. Vercel) have a read-only filesystem except /tmp
+            if os.environ.get("VERCEL"):
+                return Path("/tmp") / p.name
             p = Path(__file__).resolve().parent.parent / p
         return p
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/terraguard.db")
     return Path(__file__).resolve().parent.parent / "terraguard.db"
 
 
